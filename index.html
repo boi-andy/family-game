@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Family — The Digital Hat</title>
+  <title>Family</title>
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:#142d26;color:#fff8e7;font:17px system-ui,sans-serif}
@@ -49,7 +49,6 @@
 <body>
   <main>
     <header>
-      <small>THE DIGITAL HAT</small>
       <h1>Family<span>.</span></h1>
       <button type="button" class="alt compact" id="settings-toggle" aria-haspopup="dialog" aria-controls="settings">Settings</button>
     </header>
@@ -513,7 +512,7 @@ const db = window.supabase?.createClient('https://zauvcuuocdqbadzydjxf.supabase.
 let firstPlayer='', roomCode='', pollTimer, generation=0, busy=false, lastState='', roomState=null;
 const localSetup=setup, localFinish=finish;
 function leaveRoom(){firstPlayer='';readingSyncSession++;readingRevision=0;generation++;clearTimeout(pollTimer);roomCode='';roomState=null;lastState='';busy=false;stopReading();}
-function home(){leaveRoom();settingsToggle.hidden=false;screen.innerHTML=`<p>Everyone plays. Nobody sees the handwriting.</p><button id="local">Pass &amp; Play</button><button id="host">Host a multiplayer game</button><button class="alt" id="join">Join a game</button><button class="alt" id="rules">How to Play</button><p style="text-align:center;font-size:12px;color:#a9bdb1;margin:18px 0 0">Version 3.4</p>`;$('local').onclick=localSetup;$('host').onclick=()=>roomForm(true);$('join').onclick=()=>roomForm(false);$('rules').onclick=howToPlay;}
+function home(){leaveRoom();settingsToggle.hidden=false;screen.innerHTML=`<p>Everyone plays. Nobody sees the handwriting.</p><button id="local">Pass &amp; Play</button><button id="host">Host a multiplayer game</button><button class="alt" id="join">Join a game</button><button class="alt" id="rules">How to Play</button><p style="text-align:center;font-size:12px;color:#a9bdb1;margin:18px 0 0">Version 3.4.1</p>`;$('local').onclick=localSetup;$('host').onclick=()=>roomForm(true);$('join').onclick=()=>roomForm(false);$('rules').onclick=howToPlay;}
 function howToPlay(){
 screen.innerHTML=`<h2>How to Play</h2><p>Build your family by guessing secret answers. The last remaining family leader wins!</p><div class="rules">
 <article><h3>1. Choose a category</h3><p>Pick a category everyone can answer, such as famous people, animals or fictional characters.</p></article>
