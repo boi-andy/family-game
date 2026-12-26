@@ -303,7 +303,7 @@
       answers = [];
       deck = [];
       screen.innerHTML = `
-        <p>Everyone plays. Nobody sees the handwriting.</p>
+        <p>Guess the answers. Grow your family.</p>
         <form id="form">
           <label>Category<input id="cat" required maxlength="100" placeholder="e.g. Famous people" value="${esc(category)}"></label>
           <button type="button" class="alt" id="random-local">Random category</button>
@@ -513,7 +513,7 @@ const db = window.supabase?.createClient('https://zauvcuuocdqbadzydjxf.supabase.
 let firstPlayer='', roomCode='', pollTimer, generation=0, busy=false, lastState='', roomState=null;
 const localSetup=setup, localFinish=finish;
 function leaveRoom(){try{localStorage.removeItem('family.activeRoom');}catch{}firstPlayer='';readingSyncSession++;readingRevision=0;generation++;clearTimeout(pollTimer);roomCode='';roomState=null;lastState='';busy=false;stopReading();}
-function home(){leaveRoom();settingsToggle.hidden=false;screen.innerHTML=`<p>Everyone plays. Nobody sees the handwriting.</p><button id="local">Pass &amp; Play</button><button id="host">Host a multiplayer game</button><button class="alt" id="join">Join a game</button><button class="alt" id="rules">How to Play</button><p style="text-align:center;font-size:12px;color:#a9bdb1;margin:18px 0 0">Version 3.7</p>`;$('local').onclick=localSetup;$('host').onclick=()=>roomForm(true);$('join').onclick=()=>roomForm(false);$('rules').onclick=howToPlay;}
+function home(){leaveRoom();settingsToggle.hidden=false;screen.innerHTML=`<p>Guess the answers. Grow your family.</p><button id="local">Pass &amp; Play</button><button id="host">Host a multiplayer game</button><button class="alt" id="join">Join a game</button>${/^\d{6}$/.test(new URLSearchParams(location.search).get("room")||"")?'<p style="text-align:center">You have a game invitation. Select Join a game to continue.</p>':""}<button class="alt" id="rules">How to Play</button><p style="text-align:center;font-size:12px;color:#a9bdb1;margin:18px 0 0">Version 3.7.1</p>`;$('local').onclick=localSetup;$('host').onclick=()=>roomForm(true);$('join').onclick=()=>roomForm(false);$('rules').onclick=howToPlay;}
 function howToPlay(){
 screen.innerHTML=`<h2>How to Play</h2><p>Build your family by guessing secret answers. The last remaining family leader wins!</p><div class="rules">
 <article><h3>1. Choose a category</h3><p>Pick a category everyone can answer, such as famous people, animals or fictional characters.</p></article>
@@ -542,7 +542,7 @@ function readingDisplay(r){
 async function loadReadings(){const token=generation;busy=true;screen.innerHTML='<p>Loading anonymous answers…</p><p id="multi-error"></p><button id="retry" class="alt">Retry</button><button id="leave" class="alt">Leave game</button>';$('retry').onclick=loadReadings;$('leave').onclick=home;try{const data=await rpc('get_readings',{p_code:roomCode});if(token!==generation)return;deck=data;category=roomState.category;playerCount=deck.length;const saved=roomState.reading;position=Math.max(0,Math.min(deck.length-1,(saved?.position||1)-1));readingNumber=saved?.pass||1;readingRevision=saved?.revision||0;readingSyncSession++;clearTimeout(pollTimer);reading();if(saved&&saved.phase!=='ready'){preferences.repetitions=saved.rounds;preferences.hideAnswers=saved.hide_answers;$('status').textContent='Reading recovered. Resume when everyone is ready.';$('auto').textContent='Resume reading';publishReading('paused');}$('reset').onclick=()=>{if(confirm('Leave this game?'))home();};}catch(e){if(token===generation)errorMsg(e);}finally{if(token===generation)busy=false;}}
 setup=home;
 finish=function(){if(!roomCode){localFinish();return;}playing=false;deck=[];settingsToggle.hidden=false;screen.innerHTML='<h2>Let the guessing begin!</h2><p id="multi-error"></p><button id="finish-retry">Continue to guessing</button><button id="leave" class="alt">Leave game</button>'+roster();$('leave').onclick=home;$('finish-retry').onclick=()=>action('begin_guessing',{});action('begin_guessing',{});};
-async function boot(){const invited=new URLSearchParams(location.search).get('room')||'';let saved='';try{saved=localStorage.getItem('family.activeRoom')||'';}catch{}if(/^\d{6}$/.test(saved)&&(!invited||invited===saved)){roomCode=saved;screen.innerHTML='<p>Reconnecting to your game…</p><p id="connection" role="status"></p><button id="cancel-resume" class="alt">Back to home</button>';$('cancel-resume').onclick=home;const token=generation;try{await auth();if(token===generation)await poll(token);}catch(e){if(token===generation){$('connection').textContent='Unable to reconnect. Reload to retry.';}}}else if(/^\d{6}$/.test(invited))roomForm(false);else home();}boot();
+async function boot(){const invited=new URLSearchParams(location.search).get('room')||'';let saved='';try{saved=localStorage.getItem('family.activeRoom')||'';}catch{}if(/^\d{6}$/.test(saved)&&(!invited||invited===saved)){roomCode=saved;screen.innerHTML='<p>Reconnecting to your game…</p><p id="connection" role="status"></p><button id="cancel-resume" class="alt">Back to home</button>';$('cancel-resume').onclick=home;const token=generation;try{await auth();if(token===generation)await poll(token);}catch(e){if(token===generation){$('connection').textContent='Unable to reconnect. Reload to retry.';}}}else home();}boot();
 
   </script>
 </body>
