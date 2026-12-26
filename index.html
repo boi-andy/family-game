@@ -143,25 +143,23 @@
 
     function refreshVoices() {
       if (!synth) return;
-      const available = synth.getVoices().filter(voice => voice.localService);
-      if (available.length === voices.length && available.every((voice, index) =>
-        voice.voiceURI === voices[index].voiceURI && voice.name === voices[index].name && voice.lang === voices[index].lang
-      )) {
-        voices = available;
-        return;
-      }
-
-      voices = available;
-      voiceSelect.replaceChildren(new Option('Device default', ''), ...voices.map(voice =>
-        new Option(`${voice.name} (${voice.lang})`, voice.voiceURI)
-      ));
-      voiceSelect.value = voices.some(voice => voice.voiceURI === preferences.voiceURI) ? preferences.voiceURI : '';
+      const available = synth.getVoices().filter(v => v.localService && /^en(?:[-_]|$)/i.test(v.lang));
+      const score = v => (/premium|enhanced|natural|neural/i.test(v.name) ? 100 : 0) + (/en[-_]US/i.test(v.lang) ? 10 : 0) + (v.default ? 1 : 0);
+      const ranked = available.slice().sort((a,b) => score(b)-score(a));
+      const female = ranked.find(v => /en[-_]US/i.test(v.lang) && /samantha|ava|allison|susan|victoria|karen|zira|jenny|aria|female/i.test(v.name));
+      const male = ranked.find(v => /en[-_]US/i.test(v.lang) && /alex|tom|fred|bruce|david|guy|aaron|male/i.test(v.name) && !/female/i.test(v.name));
+      const british = ranked.find(v => /en[-_]GB/i.test(v.lang));
+      const choices = [['Best available (recommended)', ''], ['American female', female?.voiceURI], ['American male', male?.voiceURI], ['British narrator', british?.voiceURI]].filter(([label,uri]) => uri !== undefined);
+      voices = ranked;
+      voiceSelect.replaceChildren(...choices.map(([label,uri]) => new Option(label,uri)));
+      if (!choices.some(([,uri]) => uri === preferences.voiceURI)) preferences.voiceURI = '';
+      voiceSelect.value = preferences.voiceURI;
     }
 
     function speak(message, onEnd, onError) {
       cancelSpeech();
       const utterance = new SpeechSynthesisUtterance(message);
-      const voice = voices.find(item => item.voiceURI === preferences.voiceURI);
+      const voice = voices.find(item => item.voiceURI === preferences.voiceURI) || voices[0];
       if (voice) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
@@ -513,7 +511,7 @@ const db = window.supabase?.createClient('https://zauvcuuocdqbadzydjxf.supabase.
 let firstPlayer='', roomCode='', pollTimer, generation=0, busy=false, lastState='', roomState=null;
 const localSetup=setup, localFinish=finish;
 function leaveRoom(){try{localStorage.removeItem('family.activeRoom');}catch{}firstPlayer='';readingSyncSession++;readingRevision=0;generation++;clearTimeout(pollTimer);roomCode='';roomState=null;lastState='';busy=false;stopReading();}
-function home(){leaveRoom();settingsToggle.hidden=false;screen.innerHTML=`<p>Guess the answers. Grow your family.</p><button class="alt" id="rules">How to Play</button><button id="host">Host a game</button><button class="alt" id="join">Join a game</button>${/^\d{6}$/.test(new URLSearchParams(location.search).get("room")||"")?'<p style="text-align:center">You have a game invitation. Select Join a game to continue.</p>':""}<p style="text-align:center;font-size:12px;color:#a9bdb1;margin:18px 0 0">Version 3.7.3</p>`;$('host').onclick=hostModes;$('join').onclick=()=>roomForm(false);$('rules').onclick=howToPlay;}
+function home(){leaveRoom();settingsToggle.hidden=false;screen.innerHTML=`<p>Guess the answers. Grow your family.</p><button class="alt" id="rules">How to Play</button><button id="host">Host a game</button><button class="alt" id="join">Join a game</button>${/^\d{6}$/.test(new URLSearchParams(location.search).get("room")||"")?'<p style="text-align:center">You have a game invitation. Select Join a game to continue.</p>':""}<p style="text-align:center;font-size:12px;color:#a9bdb1;margin:18px 0 0">Version 3.7.4</p>`;$('host').onclick=hostModes;$('join').onclick=()=>roomForm(false);$('rules').onclick=howToPlay;}
 function hostModes(){settingsToggle.hidden=false;screen.innerHTML=`<h2>Host a game</h2><p>Choose how everyone will play.</p><section><button id="multi-mode">Multiplayer</button><p>Everyone joins on their own phone and submits a secret answer. Only the host's phone reads answers aloud.</p></section><section><button id="local-mode">Pass &amp; Play</button><p>Use a single phone. Pass it around so everyone can secretly submit an answer.</p></section><button class="alt" id="mode-back">Back to home</button>`;$('multi-mode').onclick=()=>roomForm(true);$('local-mode').onclick=localSetup;$('mode-back').onclick=home;}
 function howToPlay(){
 screen.innerHTML=`<h2>How to Play</h2><p>Build your family by guessing secret answers. The last remaining family leader wins!</p><div class="rules">
